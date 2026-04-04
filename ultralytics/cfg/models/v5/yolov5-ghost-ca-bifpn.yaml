@@ -2,10 +2,10 @@
 # Optimized for size constraint (~8.3MB / 3.77M params) targeting embedded devices
 
 # Parameters
-nc: 4  # number of classes
+nc: 3  # number of classes
 scales: # model compound scaling constants, i.e. 'model=yolov5n.yaml' will call yolov5.yaml with scale 'n'
   # [depth, width, max_channels]
-  s: [0.33, 0.50, 1024]  # we will use typical s-scale first
+  s: [0.33, 0.377, 1024]  # Optimized for nc=3 (~3.90M Params)
 
 # YOLOv5 v6.0 backbone
 backbone:

@@ -2,8 +2,8 @@ import cv2
 from ultralytics import YOLO
 
 def main():
-    # Load the custom architecture (initializes with random weights if no .pt is provided)
-    # Note: If you have already trained the model, replace the YAML path with your trained weights file (e.g., YOLO('runs/detect/train/weights/best.pt'))
+    # Load the custom architecture: nc=3, width=0.377 (~3.89M parameters)
+    # This model follows the paper's target while using the modern Ultralytics decoupled head.
     yaml_path = 'ultralytics/cfg/models/v5/yolov5-ghost-ca-bifpn.yaml'
     print(f"Loading custom model architecture from {yaml_path}...")
     model = YOLO(yaml_path)
