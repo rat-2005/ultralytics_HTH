@@ -59,6 +59,10 @@ from .block import (
     ResNetLayer,
     SCDown,
     TorchVision,
+    GhostBottleneckCA,
+    C3CAGhost,
+    BiFPN_Concat2,
+    BiFPN_Concat3,
 )
 from .conv import (
     CBAM,
@@ -75,6 +79,7 @@ from .conv import (
     LightConv,
     RepConv,
     SpatialAttention,
+    CoordAtt,
 )
 from .head import (
     OBB,
@@ -187,4 +192,9 @@ __all__ = (
     "YOLOESegment",
     "YOLOESegment26",
     "v10Detect",
+    "GhostBottleneckCA",
+    "C3CAGhost",
+    "BiFPN_Concat2",
+    "BiFPN_Concat3",
+    "CoordAtt",
 )

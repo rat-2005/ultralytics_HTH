@@ -9,7 +9,7 @@ import torch.nn.functional as F
 
 from ultralytics.utils.torch_utils import fuse_conv_and_bn
 
-from .conv import Conv, DWConv, GhostConv, LightConv, RepConv, autopad
+from .conv import Conv, DWConv, GhostConv, LightConv, RepConv, autopad, CoordAtt
 from .transformer import TransformerBlock
 
 __all__ = (
@@ -52,6 +52,10 @@ __all__ = (
     "ResNetLayer",
     "SCDown",
     "TorchVision",
+    "GhostBottleneckCA",
+    "C3CAGhost",
+    "BiFPN_Concat2",
+    "BiFPN_Concat3",
 )
 
 
@@ -2065,3 +2069,54 @@ class RealNVP(nn.Module):
             self.float()
         z, log_det = self.backward_p(x)
         return self.prior.log_prob(z) + log_det
+
+
+class GhostBottleneckCA(nn.Module):
+    def __init__(self, c1: int, c2: int, k: int = 3, s: int = 1):
+        super().__init__()
+        c_ = c2 // 2
+        self.conv = nn.Sequential(
+            GhostConv(c1, c_, 1, 1),
+            DWConv(c_, c_, k, s, act=False) if s == 2 else nn.Identity(),
+            CoordAtt(c_, c_),
+            GhostConv(c_, c2, 1, 1, act=False),
+        )
+        self.shortcut = (
+            nn.Sequential(DWConv(c1, c1, k, s, act=False), Conv(c1, c2, 1, 1, act=False)) if s == 2 else nn.Identity()
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.conv(x) + self.shortcut(x)
+
+
+class C3CAGhost(C3):
+    def __init__(self, c1: int, c2: int, n: int = 1, shortcut: bool = True, g: int = 1, e: float = 0.5):
+        super().__init__(c1, c2, n, shortcut, g, e)
+        c_ = int(c2 * e)
+        self.m = nn.Sequential(*(GhostBottleneckCA(c_, c_) for _ in range(n)))
+
+
+class BiFPN_Concat2(nn.Module):
+    def __init__(self, dimension=1):
+        super().__init__()
+        self.d = dimension
+        self.w = nn.Parameter(torch.ones(2, dtype=torch.float32), requires_grad=True)
+        self.epsilon = 0.0001
+
+    def forward(self, x):
+        w = torch.nn.functional.relu(self.w)
+        weight = w / (torch.sum(w, dim=0) + self.epsilon)
+        return torch.cat([weight[0] * x[0], weight[1] * x[1]], self.d)
+
+
+class BiFPN_Concat3(nn.Module):
+    def __init__(self, dimension=1):
+        super().__init__()
+        self.d = dimension
+        self.w = nn.Parameter(torch.ones(3, dtype=torch.float32), requires_grad=True)
+        self.epsilon = 0.0001
+
+    def forward(self, x):
+        w = torch.nn.functional.relu(self.w)
+        weight = w / (torch.sum(w, dim=0) + self.epsilon)
+        return torch.cat([weight[0] * x[0], weight[1] * x[1], weight[2] * x[2]], self.d)
