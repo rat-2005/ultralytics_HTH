@@ -1,5 +1,5 @@
 
-nc: 3
+nc: 12
 scales:
   s: [0.33, 0.377, 1024]
 backbone:

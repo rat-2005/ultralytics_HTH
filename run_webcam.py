@@ -6,7 +6,8 @@ def main():
     # This model follows the paper's target while using the modern Ultralytics decoupled head.
     yaml_path = 'ultralytics/cfg/models/v5/yolov5-ghost-ca-bifpn.yaml'
     print(f"Loading custom model architecture from {yaml_path}...")
-    model = YOLO(yaml_path)
+    path="runs/strong_3/best.pt"
+    model = YOLO(path)
 
     # Initialize the webcam
     # 0 is typically the built-in webcam. Change to 1, 2, etc., if using an external USB camera.
